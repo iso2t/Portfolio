@@ -1,0 +1,10 @@
+(rule
+ (alias runtest)
+ (action
+  (run python %{dep:front_matter.py} %{exe:../bin/build_site.exe})))
+
+(rule
+ (alias runtest)
+ (deps (source_tree ../contact))
+ (action
+  (run python %{dep:contact.py} %{exe:../bin/build_site.exe} ../contact)))

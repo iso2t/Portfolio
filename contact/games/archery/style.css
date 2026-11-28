@@ -1,0 +1,55 @@
+.archery-field {
+  position: relative;
+  height: 8rem;
+  margin-block: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.2rem;
+  background: var(--code-bg);
+  color: #a9b4bf;
+  font: 0.8125rem/1.35 var(--mono);
+}
+
+.archery-wind { position: absolute; top: 0.55rem; right: 0.75rem; }
+.archery-track {
+  position: absolute;
+  inset: auto 3ch 1.9rem calc(4ch + 0.75rem);
+  border-bottom: 1px solid var(--rule);
+}
+
+.archery-track::after {
+  content: "";
+  position: absolute;
+  inset: 1px 0 auto;
+  height: 0.3rem;
+  background: repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px 10%);
+}
+
+.archery-zero, .archery-end { position: absolute; top: 0.5rem; white-space: nowrap; }
+.archery-zero { left: 0; transform: translateX(-50%); }
+.archery-end { right: 0; transform: translateX(50%); }
+.archery-target {
+  position: absolute;
+  bottom: 0;
+  height: 2rem;
+  border-left: 1px dashed currentColor;
+  color: #edc48d;
+}
+
+.archery-target span { position: absolute; bottom: 100%; transform: translateX(-50%); white-space: nowrap; }
+.archery-arrow {
+  position: absolute;
+  bottom: -0.38em;
+  left: 0;
+  transform: translateX(-100%);
+  color: var(--heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-ligatures: none;
+  line-height: 1;
+}
+
+.archery-label { display: flex; justify-content: space-between; align-items: baseline; }
+.archery-label output { font: 0.875rem/1.5 var(--mono); }
+#archery-draw { display: block; width: 100%; height: 1.75rem; margin: 0 0 0.65rem; accent-color: var(--link); }
+.verification .archery-report { margin: 0; }
+.verification .archery-report:not(:empty) { margin-block-start: 0.75rem; }

@@ -1,0 +1,51 @@
+import re
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+def check(generator):
+    with TemporaryDirectory(prefix="portfolio-posts-") as scratch:
+        root = Path(scratch)
+        posts = root / "posts"
+        posts.mkdir()
+        header = b"---\r\ndate: 2026-11-28 # published\r\ntitle: 'Cloth: <types> & syntax'\r\n---\r\n"
+        (posts / "dated.md").write_bytes(header + b"A paragraph with `code`.\r\n")
+        (posts / "migrated.md").write_bytes(header + b"\r\n# Cloth: <types> & syntax\r\n\r\nKept body.")
+        (posts / "older.md").write_text("# Older post\n\nOriginal body.", encoding="utf-8")
+        (posts / "a-undated.md").write_text("# Another undated post\n", encoding="utf-8")
+        for slug, date in [
+            ("west", "2026-11-27T23:30:00-07:00"),
+            ("east", "2026-11-28T01:00:00+02:00"),
+            ("archive", "2025-12-31"),
+            ("z-announced", "Forthcoming"),
+        ]:
+            (posts / f"{slug}.md").write_text(f"---\ntitle: {slug}\ndate: {date}\n---\n", encoding="utf-8")
+
+        site = root / "site"
+        subprocess.run([generator, root, site], check=True)
+        index = (site / "index.html").read_text(encoding="utf-8")
+        dated = (site / "posts/dated/index.html").read_text(encoding="utf-8")
+        migrated = (site / "posts/migrated/index.html").read_text(encoding="utf-8")
+        older = (site / "posts/older/index.html").read_text(encoding="utf-8")
+
+        title = "Cloth: &lt;types&gt; &amp; syntax"
+        assert title in index and f"<title>{title}</title>" in dated
+        assert f"<h1>{title}</h1>" in dated
+        assert 'datetime="2026-11-28"' in index and 'datetime="2026-11-28"' in dated
+        assert "<code>code</code>" in dated and "# published" not in dated
+        assert migrated.count("<h1>") == 1 and "<p>Kept body.</p>" in migrated
+        assert "<h1>Older post</h1>" in older and "<p>Original body.</p>" in older
+        assert "<time " not in older
+
+        slugs = re.findall(r'href="/posts/([a-z0-9-]+)/"', index)
+        assert slugs == ["west", "dated", "migrated", "east", "archive", "z-announced", "a-undated", "older"], slugs
+
+        (posts / "unfinished.md").write_text("---\ntitle: Unfinished\n", encoding="utf-8")
+        result = subprocess.run([generator, root, root / "invalid"], capture_output=True, text=True)
+        assert result.returncode != 0 and "unfinished.md: missing closing ---" in result.stderr
+
+
+if __name__ == "__main__":
+    check(Path(sys.argv[1]).resolve())

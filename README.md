@@ -1,3 +1,0 @@
-There's no real reason for you to be reading the README for my website...
-
-Hello tho

@@ -1,0 +1,81 @@
+let page ~title ~body =
+  <!doctype html>
+  <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <meta name="color-scheme" content="dark">
+      <meta name="theme-color" content="#1a1d21">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title><%s title %></title>
+      <style><%s! Site_style.css %></style>
+    </head>
+    <body>
+      <header class="masthead">
+        <a href="/">iso2t</a>
+        <a class="contact-link" href="/contact/">Contact</a>
+      </header>
+      <main>
+        <%s! body %>
+      </main>
+      <footer>
+        <a href="https://github.com/iso2t">GitHub</a>
+      </footer>
+    </body>
+  </html>
+
+let post_date = function
+  | None -> ""
+  | Some { Post.text; timestamp = Some _ } ->
+    <time class="post-date" datetime="<%s text %>"><%s text %></time>
+  | Some { Post.text; timestamp = None } ->
+    <span class="post-date"><%s text %></span>
+
+let article ~title ~date ~body =
+  <article>
+    <header>
+      <h1><%s title %></h1>
+      <%s! post_date date %>
+    </header>
+    <%s! body %>
+    <footer class="post-footer"><a href="/">All posts</a></footer>
+  </article>
+
+let post_link ~slug ~title ~date =
+  <li>
+    <a href="/posts/<%s slug %>/"><span><%s title %></span> <%s! post_date date %></a>
+  </li>
+
+let index ~links =
+  <nav class="writing-index" aria-labelledby="writing-title">
+    <h1 id="writing-title">Writing</h1>
+    <ul><%s! links %></ul>
+  </nav>
+
+let contact ~games =
+  <link rel="stylesheet" href="/contact/style.css">
+  <section class="contact" aria-labelledby="contact-title" data-games="<%s games %>">
+    <h1 id="contact-title">Contact</h1>
+    <div class="verification">
+      <div id="contact-intro">
+        <p>Verify to view my email address.</p>
+        <label class="human-check"><input type="checkbox" id="human-check" disabled> I’m human</label>
+        <noscript><p>Enable JavaScript to start verification.</p></noscript>
+      </div>
+      <div id="contact-challenge" hidden>
+        <h2 tabindex="-1">Additional verification required</h2>
+        <div id="contact-game"></div>
+        <button id="another-game" type="button" hidden>Try another method</button>
+      </div>
+      <div id="contact-result" hidden>
+        <h2 tabindex="-1">Verification complete</h2>
+        <p id="contact-verdict"></p>
+        <div class="email-actions" hidden>
+          <a id="contact-email"></a>
+          <button id="copy-email" type="button">Copy email</button>
+        </div>
+        <button id="retry-email" type="button" hidden>Retrieve email again</button>
+      </div>
+      <p id="contact-status" role="status"></p>
+    </div>
+  </section>
+  <script type="module" src="/contact/contact.js"></script>

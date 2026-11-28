@@ -1,0 +1,93 @@
+.parking-display {
+  position: relative;
+  margin-block: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.2rem;
+  overflow: hidden;
+  background: var(--code-bg);
+}
+
+.parking-road {
+  position: relative;
+  aspect-ratio: var(--road-ratio);
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.parking-curb {
+  position: absolute;
+  inset: auto 0 0;
+  border-top: 2px solid #a9b4bf;
+  background: repeating-linear-gradient(120deg, transparent 0 0.65rem, var(--rule) 0.65rem 0.75rem);
+}
+
+.parking-bay {
+  position: absolute;
+  height: 28%;
+  box-sizing: border-box;
+  border: 1px dashed #edc48d;
+  border-bottom: 0;
+}
+
+.parking-car {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--car-length);
+  height: var(--car-width);
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+  border: 1px solid currentColor;
+  border-radius: 17% 31% 31% 17% / 28%;
+  color: #a9b4bf;
+  background: #282d33;
+  font: 600 max(5px, 5cqw)/1 var(--mono);
+}
+
+.parking-car::after {
+  content: "";
+  position: absolute;
+  inset: 22% 13% 22% auto;
+  border-right: 1px solid currentColor;
+  opacity: 0.55;
+}
+
+.parking-display > .parking-road .parking-car::before {
+  content: "";
+  position: absolute;
+  inset: -2px 13%;
+  border-block: 2px solid currentColor;
+  mask-image: linear-gradient(to right, black 18%, transparent 18% 82%, black 82%);
+}
+
+.parking-at {
+  left: var(--at-x);
+  top: var(--at-y);
+  transform: translate(-50%, -50%) rotate(var(--at-angle));
+  background: #243545;
+  color: var(--link);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .parking-at { transition: left 160ms ease-out, top 160ms ease-out, transform 160ms ease-out; }
+}
+
+.parking-camera {
+  position: absolute;
+  top: 0.45rem;
+  left: 0.5rem;
+  width: clamp(calc(13ch + 0.8rem), 23%, 6.5rem);
+  padding: 0.2rem 0.3rem;
+  box-sizing: border-box;
+  border: 1px solid var(--rule);
+  background: #20252a;
+  color: #a9b4bf;
+  font: 0.625rem/1.4 var(--mono);
+  white-space: nowrap;
+}
+
+.parking-camera .parking-road { transform: scaleX(-1); }
+.parking-moves { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.parking-controls button { min-height: 2.75rem; }
+.parking-controls button:disabled { opacity: 0.5; cursor: default; }
+.verification .parking-report { margin: 0.75rem 0 0; }

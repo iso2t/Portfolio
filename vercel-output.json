@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "routes": [
+    { "src": "^/$", "dest": "/index.html" },
+    { "src": "^/contact/?$", "dest": "/contact/index.html" },
+    { "src": "^/posts/([a-z0-9-]+)/?$", "dest": "/posts/$1/index.html" }
+  ]
+}

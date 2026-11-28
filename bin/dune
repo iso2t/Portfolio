@@ -1,0 +1,20 @@
+(executable
+ (name build_site)
+ (libraries dream cmarkit yaml ptime unix))
+
+(rule
+ (targets views.ml)
+ (deps views.eml.ml)
+ (action
+  (run dream_eml %{deps} --workspace %{workspace_root})))
+
+(rule
+ (with-stdout-to site_style.ml
+  (echo "let css = {css|%{read:site.css}|css}")))
+
+(rule
+ (target contact_assets.ml)
+ (deps (source_tree ../contact))
+ (action
+  (with-stdout-to %{target}
+   (run ocaml %{dep:../scripts/embed_contact.ml} ../contact))))
