@@ -47,7 +47,7 @@ let post_link ~slug ~title ~date =
 
 let index ~links =
   <nav class="writing-index" aria-labelledby="writing-title">
-    <h1 id="writing-title">Writing</h1>
+    <h1 id="writing-title">Blog</h1>
     <ul><%s! links %></ul>
   </nav>
 
