@@ -30,24 +30,24 @@ let post_date = function
   | Some { Post.text; timestamp = None } ->
     <span class="post-date"><%s text %></span>
 
-let article ~title ~date ~body =
+let article ~title ~date ~body ~directory ~anchor =
   <article>
     <header>
       <h1><%s title %></h1>
       <%s! post_date date %>
     </header>
     <%s! body %>
-    <footer class="post-footer"><a href="/">All posts</a></footer>
+    <footer class="post-footer"><a href="/#<%s anchor %>">All <%s directory %></a></footer>
   </article>
 
-let post_link ~slug ~title ~date =
+let entry_link ~directory ~slug ~title ~date =
   <li>
-    <a href="/posts/<%s slug %>/"><span><%s title %></span> <%s! post_date date %></a>
+    <a href="/<%s directory %>/<%s slug %>/"><span><%s title %></span> <%s! post_date date %></a>
   </li>
 
-let index ~links =
-  <nav class="writing-index" aria-labelledby="writing-title">
-    <h1 id="writing-title">Blog</h1>
+let writing_index ~anchor ~heading ~links =
+  <nav class="writing-index" aria-labelledby="<%s anchor %>">
+    <h1 id="<%s anchor %>"><%s heading %></h1>
     <ul><%s! links %></ul>
   </nav>
 

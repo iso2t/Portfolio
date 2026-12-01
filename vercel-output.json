@@ -3,6 +3,6 @@
   "routes": [
     { "src": "^/$", "dest": "/index.html" },
     { "src": "^/contact/?$", "dest": "/contact/index.html" },
-    { "src": "^/posts/([a-z0-9-]+)/?$", "dest": "/posts/$1/index.html" }
+    { "src": "^/(posts|manuscripts)/([a-z0-9-]+)/?$", "dest": "/$1/$2/index.html" }
   ]
 }

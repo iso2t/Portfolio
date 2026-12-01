@@ -29,16 +29,23 @@ let publish_contact output =
   let body = Views.contact ~games:(String.concat "/" games) in
   write_page directory (Views.page ~title:"Contact · iso2t" ~body)
 
-let publish_post source destination filename =
+type section = { directory : string; heading : string; anchor : string }
+
+let writing_sections = [
+  { directory = "posts"; heading = "Blog"; anchor = "writing-title" };
+  { directory = "manuscripts"; heading = "Manuscripts"; anchor = "manuscripts" };
+]
+
+let publish_entry section source destination filename =
   let slug = Filename.chop_suffix filename ".md" in
   if not (valid_slug slug) then
     failwith ("Use lowercase letters, digits, or hyphens in " ^ filename);
 
   let { Post.title; date; markdown } = Post.read (Filename.concat source filename) in
   let body = Cmarkit.Doc.of_string markdown |> Cmarkit_html.of_doc ~safe:true in
-  let html = Views.page ~title ~body:(Views.article ~title ~date ~body) in
-  write_page (Filename.concat destination slug) html;
-  date, Views.post_link ~slug ~title ~date
+  let article = Views.article ~title ~date ~body ~directory:section.directory ~anchor:section.anchor in
+  write_page (Filename.concat destination slug) (Views.page ~title ~body:article);
+  date, Views.entry_link ~directory:section.directory ~slug ~title ~date
 
 let newest_first (left_date, _) (right_date, _) =
   match left_date, right_date with
@@ -48,34 +55,38 @@ let newest_first (left_date, _) (right_date, _) =
   | None, Some _ -> 1
   | None, None -> 0
 
+let publish_section content output section =
+  let source = Filename.concat content section.directory in
+  let destination = Filename.concat output section.directory in
+  ensure_dir destination;
+  let links =
+    Sys.readdir source |> Array.to_list
+    |> List.filter (fun name -> Filename.check_suffix name ".md")
+    |> List.sort String.compare
+    |> List.map (publish_entry section source destination)
+    |> List.stable_sort newest_first  (* Keep filename order for ties. *)
+    |> List.map snd |> String.concat "\n"
+  in
+  Views.writing_index ~anchor:section.anchor ~heading:section.heading ~links
+
 let () =
   if Array.length Sys.argv <> 3 then begin
     prerr_endline "Usage: build_site CONTENT_DIR NEW_OUTPUT_DIR";
     exit 2
   end;
 
-  let source = Filename.concat Sys.argv.(1) "posts" in
+  let content = Sys.argv.(1) in
   let output = Sys.argv.(2) in
-  if not (Sys.file_exists source && Sys.is_directory source) then begin
-    Printf.eprintf "Expected a posts directory at %s. Pass the writing checkout as CONTENT_DIR.\n" source;
+  let sections = List.filter (fun section ->
+    let path = Filename.concat content section.directory in
+    Sys.file_exists path && Sys.is_directory path) writing_sections in
+  if sections = [] then begin
+    Printf.eprintf "Expected posts/ or manuscripts/ in %s. Pass the writing checkout as CONTENT_DIR.\n" content;
     exit 2
   end;
   if Sys.file_exists output then
     failwith ("Choose a fresh output directory: " ^ output);
 
-  let filenames =
-    Sys.readdir source |> Array.to_list
-    |> List.filter (fun name -> Filename.check_suffix name ".md")
-    |> List.sort String.compare
-  in
-  ensure_dir output;
-  let destination = Filename.concat output "posts" in
-  ensure_dir destination;
-  let links =
-    List.map (publish_post source destination) filenames
-    |> List.stable_sort newest_first  (* Keep filename order for ties. *)
-    |> List.map snd
-  in
-  let body = Views.index ~links:(String.concat "\n" links) in
+  let body = List.map (publish_section content output) sections |> String.concat "\n" in
   write_page output (Views.page ~title:"iso2t" ~body);
   publish_contact output

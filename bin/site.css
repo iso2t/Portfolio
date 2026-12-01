@@ -67,6 +67,7 @@ h1 {
   letter-spacing: -0.025em;
 }
 
+.writing-index + .writing-index { margin-block-start: 2rem; }
 .writing-index h1 { font-size: 1.45rem; }
 .writing-index ul { margin: 0.875rem 0 0; padding: 0; list-style: none; }
 .writing-index li { position: relative; }

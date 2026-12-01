@@ -23,6 +23,14 @@ def check(generator):
         ]:
             (posts / f"{slug}.md").write_text(f"---\ntitle: {slug}\ndate: {date}\n---\n", encoding="utf-8")
 
+        manuscripts = root / "manuscripts"
+        manuscripts.mkdir()
+        (manuscripts / "dated.md").write_text(
+            "---\ntitle: 'A Book: In Progress'\ndate: 2026-09-22\n---\n\n## Preface\n",
+            encoding="utf-8",
+        )
+        (manuscripts / "a-book.md").write_text("---\ntitle: Another Book\n---\n", encoding="utf-8")
+
         site = root / "site"
         subprocess.run([generator, root, site], check=True)
         index = (site / "index.html").read_text(encoding="utf-8")
@@ -39,8 +47,19 @@ def check(generator):
         assert "<h1>Older post</h1>" in older and "<p>Original body.</p>" in older
         assert "<time " not in older
 
-        slugs = re.findall(r'href="/posts/([a-z0-9-]+)/"', index)
+        sections = dict(re.findall(r'<nav\b[^>]*aria-labelledby="([^"]+)"[^>]*>(.*?)</nav>', index, re.S))
+        blog = sections["writing-title"]
+        manuscript_index = sections["manuscripts"]
+        assert '<h1 id="writing-title">Blog</h1>' in blog and 'href="/manuscripts/' not in blog
+        assert '<h1 id="manuscripts">Manuscripts</h1>' in manuscript_index and 'href="/posts/' not in manuscript_index
+        slugs = re.findall(r'href="/posts/([a-z0-9-]+)/"', blog)
         assert slugs == ["west", "dated", "migrated", "east", "archive", "z-announced", "a-undated", "older"], slugs
+        assert re.findall(r'href="/manuscripts/([a-z0-9-]+)/"', manuscript_index) == ["dated", "a-book"]
+        manuscript = (site / "manuscripts/dated/index.html").read_text(encoding="utf-8")
+        assert "A Book: In Progress" in manuscript_index and '<h1>A Book: In Progress</h1>' in manuscript
+        assert 'datetime="2026-09-22"' in manuscript_index and 'datetime="2026-09-22"' in manuscript
+        assert '<h2>Preface</h2>' in manuscript and 'title: ' not in manuscript
+        assert '<a href="/#manuscripts">All manuscripts</a>' in manuscript
 
         (posts / "unfinished.md").write_text("---\ntitle: Unfinished\n", encoding="utf-8")
         result = subprocess.run([generator, root, root / "invalid"], capture_output=True, text=True)

@@ -13,8 +13,10 @@ WRITING = PROJECT.parent / "writing"
 
 
 def input_state():
-    posts = WRITING / "posts"
-    sources = [PROJECT / "dune-project", PROJECT / "scripts/embed_contact.ml", *posts.glob("*.md")]
+    writing_dirs = (WRITING / "posts", WRITING / "manuscripts")
+    sources = [PROJECT / "dune-project", PROJECT / "scripts/embed_contact.ml"]
+    for directory in writing_dirs:
+        sources.extend(directory.glob("*.md"))
     sources.extend(path for path in (PROJECT / "contact").rglob("*") if path.is_file())
     sources.extend(
         path for path in (PROJECT / "bin").rglob("*")
@@ -27,7 +29,7 @@ def input_state():
         except (FileNotFoundError, PermissionError):
             continue  # Editors can replace a file between listing and stat.
         stamps[path] = (stat.st_mtime_ns, stat.st_size, stat.st_ino)
-    return posts.is_dir(), stamps
+    return tuple(directory.is_dir() for directory in writing_dirs), stamps
 
 
 class PreviewHandler(SimpleHTTPRequestHandler):
@@ -64,7 +66,7 @@ class PreviewServer(ThreadingHTTPServer):
 
 def watch(server, scratch):
     # The generator requires a fresh output path. Alternate two directories so
-    # deleted posts disappear and a failed build cannot affect the served site.
+    # deleted pages disappear and a failed build cannot affect the served site.
     staging, spare = scratch / "a", scratch / "b"
     observed = attempted = None
     while True:
@@ -93,7 +95,7 @@ def main(port):
     with TemporaryDirectory(prefix="iso2t-") as scratch:
         with PreviewServer(port) as server:
             Thread(target=server.serve_forever, daemon=True).start()
-            print(f"Watching posts and templates at http://127.0.0.1:{port}/ (Ctrl+C to stop)", flush=True)
+            print(f"Watching posts, manuscripts, and templates at http://127.0.0.1:{port}/ (Ctrl+C to stop)", flush=True)
             try:
                 watch(server, Path(scratch))
             except KeyboardInterrupt:
