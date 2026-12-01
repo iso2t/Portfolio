@@ -20,7 +20,7 @@ def input_state():
     sources.extend(path for path in (PROJECT / "contact").rglob("*") if path.is_file())
     sources.extend(
         path for path in (PROJECT / "bin").rglob("*")
-        if path.name == "dune" or path.suffix in {".ml", ".mli", ".css"}
+        if path.name == "dune" or path.suffix in {".ml", ".mli", ".css", ".js"}
     )
     stamps = {}
     for path in sources:

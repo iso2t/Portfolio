@@ -30,14 +30,38 @@ let post_date = function
   | Some { Post.text; timestamp = None } ->
     <span class="post-date"><%s text %></span>
 
-let article ~title ~date ~body ~directory ~anchor =
+let outline_item ~id ~label ~children =
+  <li><a href="#<%s id %>"><%s label %></a><%s! children %></li>
+
+let rec outline_list = function
+  | [] -> ""
+  | headings ->
+    let items = List.map (fun { Markdown.id; label; children } ->
+      outline_item ~id ~label ~children:(outline_list children)) headings in
+    <ul><%s! String.concat "\n" items %></ul>
+
+let page_outline = function
+  | [] -> ""
+  | headings ->
+    <nav class="page-outline" aria-label="On this page">
+      <details open>
+        <summary>On this page</summary>
+        <%s! outline_list headings %>
+      </details>
+    </nav>
+    <script type="module" src="/outline.js"></script>
+
+let article ~title ~date ~body ~headings ~directory ~anchor =
   <article>
     <header>
       <h1><%s title %></h1>
       <%s! post_date date %>
     </header>
-    <%s! body %>
-    <footer class="post-footer"><a href="/#<%s anchor %>">All <%s directory %></a></footer>
+    <%s! page_outline headings %>
+    <div class="post-body">
+      <%s! body %>
+      <footer class="post-footer"><a href="/#<%s anchor %>">All <%s directory %></a></footer>
+    </div>
   </article>
 
 let entry_link ~directory ~slug ~title ~date =

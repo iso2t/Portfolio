@@ -42,8 +42,9 @@ let publish_entry section source destination filename =
     failwith ("Use lowercase letters, digits, or hyphens in " ^ filename);
 
   let { Post.title; date; markdown } = Post.read (Filename.concat source filename) in
-  let body = Cmarkit.Doc.of_string markdown |> Cmarkit_html.of_doc ~safe:true in
-  let article = Views.article ~title ~date ~body ~directory:section.directory ~anchor:section.anchor in
+  let body, headings = Markdown.render markdown in
+  let article = Views.article ~title ~date ~body ~headings
+      ~directory:section.directory ~anchor:section.anchor in
   write_page (Filename.concat destination slug) (Views.page ~title ~body:article);
   date, Views.entry_link ~directory:section.directory ~slug ~title ~date
 
@@ -89,4 +90,5 @@ let () =
 
   let body = List.map (publish_section content output) sections |> String.concat "\n" in
   write_page output (Views.page ~title:"iso2t" ~body);
+  write_file (Filename.concat output "outline.js") Outline_script.js;
   publish_contact output

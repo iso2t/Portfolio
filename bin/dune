@@ -13,6 +13,10 @@
   (echo "let css = {css|%{read:site.css}|css}")))
 
 (rule
+ (with-stdout-to outline_script.ml
+  (echo "let js = {js|%{read:outline.js}|js}")))
+
+(rule
  (target contact_assets.ml)
  (deps (source_tree ../contact))
  (action
