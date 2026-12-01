@@ -1,7 +1,7 @@
 const outline = document.querySelector(".page-outline");
 const details = outline.querySelector("details");
 const list = details.querySelector("ul");
-const wide = window.matchMedia("(min-width: 62rem)");
+const wide = window.matchMedia("(min-width: 70rem)");
 const sections = Array.from(list.querySelectorAll("a"), link => ({
   link,
   heading: document.getElementById(link.getAttribute("href").slice(1)),

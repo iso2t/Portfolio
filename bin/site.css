@@ -13,11 +13,19 @@
 }
 
 body {
-  width: min(54rem, calc(100% - 2.5rem));
+  --page-width: 60rem;
+  --reading-width: 78ch;
+  width: min(var(--page-width), calc(100% - clamp(2rem, 6vw, 6rem)));
   margin: 0 auto;
-  font-size: clamp(1rem, 0.97rem + 0.16vw, 1.0625rem);
   line-height: 1.6;
   overflow-wrap: anywhere;
+}
+
+body, .masthead, body > footer { font-size: clamp(1rem, 0.97rem + 0.16vw, 1.0625rem); }
+
+body:has(main > article) {
+  --page-width: var(--reading-width);
+  font-size: clamp(1rem, 0.93rem + 0.32vw, 1.25rem);
 }
 
 a {
@@ -49,7 +57,7 @@ a:hover { color: var(--heading); }
 .masthead .contact-link { font: inherit; color: var(--link); }
 
 main {
-  max-width: 68ch;
+  max-width: var(--reading-width);
   padding-block: clamp(1.5rem, 3vw, 2.25rem) 4rem;
 }
 
@@ -146,14 +154,18 @@ h1 {
 .page-outline a[aria-current="location"] { color: var(--link); border-color: currentColor; }
 .post-body :is(h1, h2, h3, h4, h5, h6)[id] { scroll-margin-block-start: 1.25rem; }
 
-@media (min-width: 62rem) {
-  body:has(.page-outline) { width: min(63rem, calc(100% - 4rem)); }
+@media (min-width: 70rem) {
+  body:has(.page-outline) {
+    --outline-width: clamp(14rem, 22vw, 21rem);
+    --outline-gap: clamp(2rem, 4vw, 4.5rem);
+    --page-width: calc(var(--reading-width) + var(--outline-gap) + var(--outline-width));
+  }
   main:has(.page-outline) { max-width: none; }
   article:has(> .page-outline) {
     display: grid;
-    grid-template-columns: minmax(0, 68ch) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) var(--outline-width);
     grid-template-areas: "header outline" "body outline";
-    column-gap: 3rem;
+    column-gap: var(--outline-gap);
   }
   article > header { grid-area: header; }
   .post-body { grid-area: body; min-width: 0; }
