@@ -1,4 +1,4 @@
-let page ~title ~body =
+let page ~title ~canonical ~body =
   <!doctype html>
   <html lang="en">
     <head>
@@ -7,6 +7,7 @@ let page ~title ~body =
       <meta name="theme-color" content="#1a1d21">
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <title><%s title %></title>
+      <link rel="canonical" href="<%s canonical %>">
       <style><%s! Site_style.css %></style>
     </head>
     <body>
@@ -22,6 +23,14 @@ let page ~title ~body =
       </footer>
     </body>
   </html>
+
+let sitemap urls =
+  <?xml version="1.0" encoding="UTF-8"?>
+  <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+% List.iter (fun url ->
+    <url><loc><%s url %></loc></url>
+% ) urls;
+  </urlset>
 
 let post_date = function
   | None -> ""
@@ -64,9 +73,9 @@ let article ~title ~date ~body ~headings ~directory ~anchor =
     </div>
   </article>
 
-let entry_link ~directory ~slug ~title ~date =
+let entry_link ~route ~title ~date =
   <li>
-    <a href="/<%s directory %>/<%s slug %>/"><span><%s title %></span> <%s! post_date date %></a>
+    <a href="/<%s route %>"><span><%s title %></span> <%s! post_date date %></a>
   </li>
 
 let writing_index ~anchor ~heading ~links =

@@ -8,3 +8,8 @@
  (deps (source_tree ../contact))
  (action
   (run python %{dep:contact.py} %{exe:../bin/build_site.exe} ../contact)))
+
+(rule
+ (alias runtest)
+ (action
+  (run python %{dep:sitemap.py} %{exe:../bin/build_site.exe})))
